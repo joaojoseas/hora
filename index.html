@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Calcule seu horário de saída com uma jornada de 42 horas semanais, em 5 ou 6 dias, e intervalo de almoço ajustável.">
+<meta name="theme-color" content="#6246df">
+<title>Que horas eu saio? | Calculadora de jornada</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--primary:#6246df;--dark:#222044;--muted:#77748d;--border:#e9e8f3}
+body{
+  margin:0;min-height:100vh;min-height:100svh;
+  display:grid;place-items:center;padding:24px 14px;
+  font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--dark);
+  background:radial-gradient(ellipse at 10% 10%,#e4e5ff,transparent 55%),radial-gradient(ellipse at 90% 90%,#f5e8ff,transparent 55%),#f3f4fc
+}
+.app{
+  width:100%;max-width:494px;min-width:0;background:#fff;padding:26px;
+  border-radius:30px;border:1px solid white;
+  box-shadow:0 20px 65px #38238216,0 4px 14px #38238206
+}
+header{display:flex;align-items:center;gap:14px;margin-bottom:23px}
+.logo{
+  width:49px;height:49px;flex-shrink:0;background:linear-gradient(145deg,#8466ff,#5032cc);
+  border-radius:16px;display:grid;place-items:center;box-shadow:0 6px 13px #6246df33
+}
+h1{font-size:24px;letter-spacing:-.9px;margin:0 0 4px;font-weight:750;line-height:1.2}
+.subtitle{font-size:13px;color:var(--muted);margin:0}
+.subtitle b{color:var(--primary);font-weight:650}
+.result{border-radius:21px;overflow:hidden;background:#f5f4ff;box-shadow:0 6px 18px #4d36b00b}
+.landscape{position:relative;aspect-ratio:440/172;background:#4933bc;overflow:hidden;container-type:inline-size}
+.art{position:absolute;inset:0;width:100%;height:100%;display:block}
+.result-text{position:absolute;left:6%;top:50%;transform:translateY(-50%);color:white}
+.result-label{font-size:14px;font-size:clamp(12px,3.6cqi,16px);font-weight:550;letter-spacing:.05px;opacity:.94}
+#exit{
+  font-size:clamp(34px,12vw,68px);font-size:clamp(34px,15.3cqi,68px);
+  font-weight:750;letter-spacing:-.055em;line-height:1.08;margin:3px 0 0 -2px;font-variant-numeric:tabular-nums
+}
+#next{font-size:12px;font-size:clamp(10px,3.1cqi,13px);color:#fff4ca;font-weight:600;margin-top:4px}
+#next:empty{display:none}
+.breakdown{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;padding:17px 11px 18px;gap:3px;text-align:center}
+.breakdown small{color:#6b6884;font-size:12px;display:block;margin-bottom:4px;font-weight:500}
+.breakdown strong{font-size:21px;letter-spacing:-.6px;display:block;font-weight:700;font-variant-numeric:tabular-nums}
+.operator{font-size:20px;color:#9891bd;font-weight:500}
+.total strong,.total small{color:var(--primary)}
+.controls{margin-top:24px}
+.field-label{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:650;color:#343150}
+.field-label svg{color:#7660dd;flex-shrink:0}
+button{border:0;cursor:pointer;font:inherit;transition:background .2s,box-shadow .2s,transform .15s,color .2s;-webkit-tap-highlight-color:transparent}
+button:active{transform:scale(.97)}
+button:focus-visible{outline:3px solid #b4a6ff;outline-offset:3px}
+.entry{display:flex;align-items:center;gap:11px;margin-top:11px}
+input{
+  min-width:0;flex:1;width:100%;height:59px;border:1.5px solid #e1def1;border-radius:14px;padding:0 16px;
+  font:650 26px "Segoe UI",system-ui,sans-serif;color:var(--dark);background:#fafaff;
+  outline:none;font-variant-numeric:tabular-nums;transition:border-color .2s,box-shadow .2s
+}
+input:focus{border-color:#8063f4;box-shadow:0 0 0 4px #7957ed13}
+input::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.55;width:21px}
+.now{
+  height:59px;padding:0 20px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:8px;
+  background:linear-gradient(135deg,#7858ef,#5637d1);box-shadow:0 5px 12px #6443de29;
+  color:white;font-size:14px;font-weight:650
+}
+.now:hover{box-shadow:0 6px 17px #6443de45;transform:translateY(-1px)}
+.week{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:20px 0 17px}
+.switch{display:flex;background:#f0eff9;border-radius:13px;padding:4px;gap:3px}
+.switch button{background:transparent;color:#696582;padding:10px 15px;border-radius:10px;font-size:13px;font-weight:600;white-space:nowrap}
+.switch button:hover{color:var(--primary);background:#ffffff90}
+.switch button[aria-pressed=true]{background:white;color:var(--primary);box-shadow:0 2px 6px #30266e17;font-weight:700}
+#lunch{border-top:1px solid var(--border);padding-top:17px}
+#toggle{display:flex;align-items:center;justify-content:space-between;background:transparent;width:100%;padding:0;text-align:left;gap:8px;border-radius:12px}
+.selected{
+  display:flex;align-items:center;justify-content:space-between;gap:15px;background:#f0edff;color:#6041d8;
+  padding:11px 14px;border-radius:12px;font-weight:700;font-size:14px;min-width:103px;transition:background .2s
+}
+#toggle:hover .selected{background:#e6e1ff}
+.arrow{transition:transform .25s}
+#toggle[aria-expanded=true] .arrow{transform:rotate(180deg)}
+#options{margin-top:13px;animation:appear .22s ease-out}
+@keyframes appear{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.lunch-options{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:5px}
+.lunch-options button{padding:12px 4px}
+#custom{display:flex;align-items:center;gap:10px;margin-top:10px;background:#f5f3ff;border-radius:13px;padding:12px}
+#custom label{flex:1;font-size:13px;color:#5847ad;font-weight:600}
+#custom input{width:85px;flex:none;height:44px;background:white;font-size:18px;text-align:center;padding:0 6px}
+#custom input:invalid{border-color:#bc5353}
+.confirm{background:var(--primary);color:white;padding:12px 15px;border-radius:10px;font-size:14px;font-weight:600}
+footer{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--border);margin-top:21px;padding-top:17px}
+.status{display:flex;align-items:center;gap:7px;color:#6d6c83;font-size:11.5px;font-weight:500}
+.dot{width:7px;height:7px;background:#24b68b;border-radius:50%;box-shadow:0 0 0 3px #24b68b18}
+#reset{display:flex;align-items:center;gap:5px;background:none;color:#6650bb;font-size:12px;font-weight:600;padding:5px 0}
+#reset:hover{color:#4d2bd3}
+#reset:hover svg{transform:rotate(-45deg)}
+#reset svg{transition:transform .3s}
+@media(max-width:410px){
+  body{padding:16px 12px}
+  .app{padding:20px;border-radius:24px}
+  h1{font-size:21px}
+  .logo{width:44px;height:44px;border-radius:14px}
+  header{gap:11px;margin-bottom:20px}
+  .subtitle{font-size:12px}
+  .now{padding:0 15px}
+  .switch button{padding:10px 11px}
+  .field-label{font-size:13px;gap:7px}
+  .breakdown strong{font-size:19px}
+  .breakdown small{font-size:11px}
+  .selected{min-width:88px;padding:11px 12px;gap:9px}
+  .status{font-size:10.5px}
+  #reset{font-size:11px}
+}
+@media(max-width:335px){
+  .app{padding:15px}
+  .switch button{padding:10px 7px}
+  .field-label{font-size:12px}
+  .now{padding:0 12px}
+  input{font-size:22px;padding:0 10px}
+  .breakdown{padding:14px 5px}
+  .breakdown strong{font-size:17px}
+  footer{flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="app">
+<header>
+  <div class="logo">
+    <svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <circle cx="16" cy="16" r="12" stroke="white" stroke-width="2.1"/>
+      <path d="M16 8.5V16L21.5 19" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="16" cy="16" r="2.3" fill="#ffda84"/>
+      <path d="M24 4L28 8" stroke="#ffda84" stroke-width="2.4" stroke-linecap="round"/>
+    </svg>
+  </div>
+  <div>
+    <h1>Que horas eu saio?</h1>
+    <p class="subtitle">Jornada de <b>42 horas semanais</b></p>
+  </div>
+</header>
+<section class="result" aria-live="polite" aria-label="Resultado">
+  <div class="landscape">
+    <svg class="art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 172" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+<defs>
+ <linearGradient id="sky" x2=".95" y2=".35">
+ <stop stop-color="#3433ae"/><stop offset=".5" stop-color="#6043df"/><stop offset="1" stop-color="#8b66f4"/>
+ </linearGradient>
+ <radialGradient id="glow" cx=".78" cy=".79" r=".6" gradientTransform="matrix(1 0 0 1.6 0 -.47)">
+ <stop stop-color="#ffcf83"/><stop offset=".26" stop-color="#ff998f"/><stop offset=".55" stop-color="#ef7ec6" stop-opacity=".66"/><stop offset="1" stop-color="#9460ff" stop-opacity="0"/>
+ </radialGradient>
+ <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#fffbd6"/><stop offset="1" stop-color="#ffd276"/></linearGradient>
+ <path id="pine" d="M0 0-4 11-2 10-7 19-4 18-10 30H10L4 18 7 19 2 10 4 11Z"/>
+ <path id="star" d="M0 -5Q0 0 4 0Q0 0 0 5Q0 0 -4 0Q0 0 0 -5"/>
+</defs>
+<path fill="url(#sky)" d="M0 0H440V172H0Z"/>
+<path fill="url(#glow)" d="M0 0H440V172H0Z"/>
+<g fill="#fff">
+ <use href="#star" x="218" y="43"/><use href="#star" x="276" y="22"/><use href="#star" x="405" y="42"/>
+ <circle cx="242" cy="67" r="1.3"/><circle cx="158" cy="21" r="1"/><circle cx="254" cy="38" r="1"/><circle cx="390" cy="18" r="1"/>
+</g>
+<path fill="#ffdfed" opacity=".6" d="M229 91Q234 85 248 85Q261 68 275 83Q287 81 291 91ZM380 74Q384 66 394 67Q405 52 418 64Q432 62 443 74Z"/>
+<g transform="translate(333 69)">
+ <circle r="55" fill="#ffdc91" opacity=".15"/>
+ <circle r="49" stroke="#ffecc8" stroke-opacity=".5" fill="none"/>
+ <circle r="43" fill="url(#sun)" stroke="#ffefbe" stroke-width="2"/>
+ <circle r="35" fill="none" stroke="#8e543c" opacity=".65" stroke-width="4" stroke-dasharray="1.8 16.526" transform="rotate(-1.5)"/>
+ <g id="hands" fill="#332671" stroke="#332671" stroke-linecap="round">
+ <path id="hour" transform="rotate(162)" d="M0 0V-20" stroke-width="5"/><path id="minute" transform="rotate(144)" d="M0 0V-29" stroke-width="3.4"/><circle r="3.4"/>
+ </g>
+</g>
+<path fill="#c46ccb" d="M84 172 225 100 245 108 269 97 316 123 372 105 385 109 440 87V172H84Z"/>
+<path fill="#8650cc" d="M78 172 207 117 220 119 236 111 320 140 398 100 440 116V172Z"/>
+<path fill="#603ac0" d="M0 113Q37 115 87 143T217 130Q247 126 316 151Q379 123 404 128L440 112V172H0Z"/>
+<path fill="#412d9e" d="M0 136Q77 166 140 146T262 150Q313 173 378 142L440 130V172H0Z"/>
+<g fill="#292274">
+ <path d="M0 144Q47 146 126 172H0ZM298 172Q364 158 400 142L440 131V172Z"/>
+ <use href="#pine" transform="translate(363 137) scale(.77)"/><use href="#pine" transform="translate(383 115) scale(1.24)"/><use href="#pine" transform="translate(400 128) scale(.78)"/><use href="#pine" transform="translate(422 88) scale(1.8)"/><use href="#pine" transform="translate(438 110) scale(1.2)"/>
+</g>
+</svg>
+    <div class="result-text">
+      <div class="result-label">Saída prevista</div>
+      <div id="exit">17:24</div>
+      <div id="next"></div>
+    </div>
+  </div>
+  <div class="breakdown">
+    <div><small>Trabalho</small><strong id="work">8h24</strong></div>
+    <span class="operator">+</span>
+    <div><small>Almoço</small><strong id="pause">1h00</strong></div>
+    <span class="operator">=</span>
+    <div class="total"><small>Total diário</small><strong id="total">9h24</strong></div>
+  </div>
+</section>
+<div class="controls">
+  <label class="field-label" for="start">
+    <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>
+    Horário de entrada
+  </label>
+  <div class="entry">
+    <input type="time" id="start" value="08:00" step="60" required>
+    <button class="now" id="now">
+      <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      Agora
+    </button>
+  </div>
+  <div class="week">
+    <div class="field-label">
+      <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M16 3v4M8 3v4M3 10h18M8 14h2M14 14h2M8 17h2"/></svg>
+      Dias por semana
+    </div>
+    <div class="switch" role="group" aria-label="Dias trabalhados por semana">
+      <button id="five" aria-pressed="true">5 dias</button>
+      <button id="six" aria-pressed="false">6 dias</button>
+    </div>
+  </div>
+  <div id="lunch">
+    <button id="toggle" aria-expanded="false" aria-controls="options">
+      <span class="field-label">
+        <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v5a4 4 0 0 0 8 0V3M7 3v18M19 3c-3 2-4 5-4 9h4M19 3v18"/></svg>
+        Intervalo de almoço
+      </span>
+      <span class="selected">
+        <span id="chosen">1h</span>
+        <svg class="arrow" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+      </span>
+    </button>
+    <div id="options" hidden>
+      <div class="switch lunch-options" role="group" aria-label="Duração do almoço">
+        <button data-min="30">30 min</button>
+        <button data-min="45">45 min</button>
+        <button data-min="60" aria-pressed="true">1h</button>
+        <button data-min="90">1h30</button>
+        <button data-min="120">2h</button>
+        <button data-min="other">Outro</button>
+      </div>
+      <form id="custom" hidden>
+        <label for="minutes">Duração em minutos</label>
+        <input type="number" id="minutes" min="0" max="1439" step="1" value="60" inputmode="numeric" required>
+        <button class="confirm" type="submit">OK</button>
+      </form>
+    </div>
+  </div>
+</div>
+<footer>
+  <span class="status"><i class="dot"></i>Cálculo automático</span>
+  <button id="reset">
+    <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 1 2.7 6.4M3 4v8h8"/></svg>
+    Restaurar padrão
+  </button>
+</footer>
+<noscript>Ative o JavaScript no navegador para calcular a saída.</noscript>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const weeklyMinutes = 42 * 60;
+const presets = [...document.querySelectorAll('[data-min]')];
+const pad = n => String(n).padStart(2,'0');
+const duration = m => Math.floor(m/60) + 'h' + pad(m%60);
+const short = m => m < 60 ? m + ' min' : Math.floor(m/60) + 'h' + (m%60 ? pad(m%60) : '');
+let days = 5;
+let lunch = 60;
+
+function calculate() {
+  const work = weeklyMinutes / days;
+  const total = work + lunch;
+  const valid = $('custom').hidden || $('minutes').validity.valid;
+  $('chosen').textContent = short(lunch);
+  $('work').textContent = duration(work);
+  $('pause').textContent = valid ? duration(lunch) : '—';
+  $('total').textContent = valid ? duration(total) : '—';
+  if (!valid || !$('start').value || !$('start').validity.valid) {
+    $('exit').textContent = '--:--';
+    $('next').textContent = '';
+    $('hands').style.display = 'none';
+    return;
+  }
+  const [h,m] = $('start').value.split(':').map(Number);
+  const end = h * 60 + m + total;
+  const hour = Math.floor(end/60) % 24;
+  const minute = end % 60;
+  $('exit').textContent = pad(hour) + ':' + pad(minute);
+  $('next').textContent = end >= 2880 ? 'Dois dias depois' : end >= 1440 ? 'No dia seguinte' : '';
+  $('hands').style.display = '';
+  $('hour').setAttribute('transform','rotate(' + (hour%12*30 + minute/2) + ')');
+  $('minute').setAttribute('transform','rotate(' + minute*6 + ')');
+}
+
+function setDays(n) {
+  days = n;
+  $('five').setAttribute('aria-pressed',String(n === 5));
+  $('six').setAttribute('aria-pressed',String(n === 6));
+  calculate();
+}
+
+function showOptions(open) {
+  $('options').hidden = !open;
+  $('toggle').setAttribute('aria-expanded',String(open));
+  $('custom').hidden = true;
+  const active = presets.find(b => b.dataset.min === String(lunch)) || presets[presets.length-1];
+  presets.forEach(b => b.setAttribute('aria-pressed',String(b === active)));
+  calculate();
+}
+
+$('start').oninput = calculate;
+$('now').onclick = () => {
+  const now = new Date();
+  $('start').value = pad(now.getHours()) + ':' + pad(now.getMinutes());
+  calculate();
+};
+$('five').onclick = () => setDays(5);
+$('six').onclick = () => setDays(6);
+$('toggle').onclick = () => showOptions($('options').hidden);
+
+presets.forEach(b => b.onclick = () => {
+  if (b.dataset.min === 'other') {
+    presets.forEach(x => x.setAttribute('aria-pressed',String(x === b)));
+    $('custom').hidden = false;
+    $('minutes').value = lunch;
+    $('minutes').focus();
+    $('minutes').select();
+    calculate();
+  } else {
+    lunch = Number(b.dataset.min);
+    showOptions(false);
+    $('toggle').focus();
+  }
+});
+
+$('minutes').oninput = () => {
+  if ($('minutes').validity.valid) lunch = $('minutes').valueAsNumber;
+  calculate();
+};
+$('custom').onsubmit = e => {
+  e.preventDefault();
+  if (!$('minutes').validity.valid) return;
+  lunch = $('minutes').valueAsNumber;
+  showOptions(false);
+  $('toggle').focus();
+};
+$('lunch').onkeydown = e => {
+  if (e.key === 'Escape') {
+    showOptions(false);
+    $('toggle').focus();
+  }
+};
+$('reset').onclick = () => {
+  $('start').value = '08:00';
+  $('minutes').value = '60';
+  lunch = 60;
+  showOptions(false);
+  setDays(5);
+};
+showOptions(false);
+</script>
+</body>
+</html>
