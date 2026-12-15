@@ -3,23 +3,29 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Calcule seu horário de saída com uma jornada de 42 horas semanais, em 5 ou 6 dias, e intervalo de almoço ajustável.">
-<meta name="theme-color" content="#6246df">
+<meta name="description" content="Calcule seu horário de saída com uma jornada de 42 horas semanais distribuídas em 5 dias e intervalo de almoço ajustável.">
+<meta name="theme-color" content="#0b0d19">
+<meta name="color-scheme" content="dark">
 <title>Que horas eu saio? | Calculadora de jornada</title>
 <style>
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-:root{--primary:#6246df;--dark:#222044;--muted:#77748d;--border:#e9e8f3}
+:root{
+  color-scheme:dark;
+  --page:#0b0d19;--card:#171a2b;--panel:#22253e;--input:#101325;
+  --ink:#f6f6ff;--muted:#b7bad5;--border:#32364f;
+  --primary:#bcaaff;--accent:#6446d7;--selection:#332c59
+}
 body{
   margin:0;min-height:100vh;min-height:100svh;
   display:grid;place-items:center;padding:24px 14px;
-  font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--dark);
-  background:radial-gradient(ellipse at 10% 10%,#e4e5ff,transparent 55%),radial-gradient(ellipse at 90% 90%,#f5e8ff,transparent 55%),#f3f4fc
+  font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--ink);
+  background:radial-gradient(ellipse at 12% 0%,#1a1e42,transparent 55%),radial-gradient(ellipse at 95% 100%,#211634,transparent 52%),var(--page)
 }
 .app{
-  width:100%;max-width:494px;min-width:0;background:#fff;padding:26px;
-  border-radius:30px;border:1px solid white;
-  box-shadow:0 20px 65px #38238216,0 4px 14px #38238206
+  width:100%;max-width:494px;min-width:0;background:var(--card);padding:26px;
+  border-radius:30px;border:1px solid var(--border);
+  box-shadow:0 24px 70px #03040e70,0 4px 16px #05061844
 }
 header{display:flex;align-items:center;gap:14px;margin-bottom:23px}
 .logo{
@@ -29,8 +35,8 @@ header{display:flex;align-items:center;gap:14px;margin-bottom:23px}
 h1{font-size:24px;letter-spacing:-.9px;margin:0 0 4px;font-weight:750;line-height:1.2}
 .subtitle{font-size:13px;color:var(--muted);margin:0}
 .subtitle b{color:var(--primary);font-weight:650}
-.result{border-radius:21px;overflow:hidden;background:#f5f4ff;box-shadow:0 6px 18px #4d36b00b}
-.landscape{position:relative;aspect-ratio:440/172;background:#4933bc;overflow:hidden;container-type:inline-size}
+.result{border-radius:21px;overflow:hidden;background:var(--panel);box-shadow:0 6px 18px #05071720}
+.landscape{position:relative;aspect-ratio:440/172;background:#2d276b;overflow:hidden;container-type:inline-size}
 .art{position:absolute;inset:0;width:100%;height:100%;display:block}
 .result-text{position:absolute;left:6%;top:50%;transform:translateY(-50%);color:white}
 .result-label{font-size:14px;font-size:clamp(12px,3.6cqi,16px);font-weight:550;letter-spacing:.05px;opacity:.94}
@@ -41,58 +47,57 @@ h1{font-size:24px;letter-spacing:-.9px;margin:0 0 4px;font-weight:750;line-heigh
 #next{font-size:12px;font-size:clamp(10px,3.1cqi,13px);color:#fff4ca;font-weight:600;margin-top:4px}
 #next:empty{display:none}
 .breakdown{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;padding:17px 11px 18px;gap:3px;text-align:center}
-.breakdown small{color:#6b6884;font-size:12px;display:block;margin-bottom:4px;font-weight:500}
+.breakdown small{color:var(--muted);font-size:12px;display:block;margin-bottom:4px;font-weight:500}
 .breakdown strong{font-size:21px;letter-spacing:-.6px;display:block;font-weight:700;font-variant-numeric:tabular-nums}
-.operator{font-size:20px;color:#9891bd;font-weight:500}
+.operator{font-size:20px;color:#aba5ce;font-weight:500}
 .total strong,.total small{color:var(--primary)}
 .controls{margin-top:24px}
-.field-label{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:650;color:#343150}
-.field-label svg{color:#7660dd;flex-shrink:0}
+.field-label{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:650;color:var(--ink)}
+.field-label svg{color:var(--primary);flex-shrink:0}
 button{border:0;cursor:pointer;font:inherit;transition:background .2s,box-shadow .2s,transform .15s,color .2s;-webkit-tap-highlight-color:transparent}
 button:active{transform:scale(.97)}
 button:focus-visible{outline:3px solid #b4a6ff;outline-offset:3px}
 .entry{display:flex;align-items:center;gap:11px;margin-top:11px}
 input{
-  min-width:0;flex:1;width:100%;height:59px;border:1.5px solid #e1def1;border-radius:14px;padding:0 16px;
-  font:650 26px "Segoe UI",system-ui,sans-serif;color:var(--dark);background:#fafaff;
+  min-width:0;flex:1;width:100%;height:59px;border:1.5px solid #515677;border-radius:14px;padding:0 16px;
+  font:650 26px "Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--input);
   outline:none;font-variant-numeric:tabular-nums;transition:border-color .2s,box-shadow .2s
 }
-input:focus{border-color:#8063f4;box-shadow:0 0 0 4px #7957ed13}
-input::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.55;width:21px}
+input:focus{border-color:#ab92ff;box-shadow:0 0 0 4px #9374ff24}
+input::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.88;width:21px}
 .now{
   height:59px;padding:0 20px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:8px;
-  background:linear-gradient(135deg,#7858ef,#5637d1);box-shadow:0 5px 12px #6443de29;
+  background:linear-gradient(135deg,#7352e4,#5533cc);box-shadow:0 5px 12px #6443de29;
   color:white;font-size:14px;font-weight:650
 }
 .now:hover{box-shadow:0 6px 17px #6443de45;transform:translateY(-1px)}
-.week{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:20px 0 17px}
-.switch{display:flex;background:#f0eff9;border-radius:13px;padding:4px;gap:3px}
-.switch button{background:transparent;color:#696582;padding:10px 15px;border-radius:10px;font-size:13px;font-weight:600;white-space:nowrap}
-.switch button:hover{color:var(--primary);background:#ffffff90}
-.switch button[aria-pressed=true]{background:white;color:var(--primary);box-shadow:0 2px 6px #30266e17;font-weight:700}
-#lunch{border-top:1px solid var(--border);padding-top:17px}
+.switch{background:var(--input);border-radius:13px}
+.switch button{background:transparent;color:var(--muted);border-radius:10px;font-size:13px;font-weight:600;white-space:nowrap}
+.switch button:hover{color:var(--ink);background:var(--panel)}
+.switch button[aria-pressed=true]{background:var(--accent);color:white;box-shadow:0 2px 6px #06081130;font-weight:700}
+#lunch{margin-top:21px;border-top:1px solid var(--border);padding-top:17px}
 #toggle{display:flex;align-items:center;justify-content:space-between;background:transparent;width:100%;padding:0;text-align:left;gap:8px;border-radius:12px}
 .selected{
-  display:flex;align-items:center;justify-content:space-between;gap:15px;background:#f0edff;color:#6041d8;
+  display:flex;align-items:center;justify-content:space-between;gap:15px;background:var(--selection);color:#d4caff;
   padding:11px 14px;border-radius:12px;font-weight:700;font-size:14px;min-width:103px;transition:background .2s
 }
-#toggle:hover .selected{background:#e6e1ff}
+#toggle:hover .selected,#toggle[aria-expanded=true] .selected{background:#463b77;color:white}
 .arrow{transition:transform .25s}
 #toggle[aria-expanded=true] .arrow{transform:rotate(180deg)}
 #options{margin-top:13px;animation:appear .22s ease-out}
 @keyframes appear{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
 .lunch-options{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:5px}
 .lunch-options button{padding:12px 4px}
-#custom{display:flex;align-items:center;gap:10px;margin-top:10px;background:#f5f3ff;border-radius:13px;padding:12px}
-#custom label{flex:1;font-size:13px;color:#5847ad;font-weight:600}
-#custom input{width:85px;flex:none;height:44px;background:white;font-size:18px;text-align:center;padding:0 6px}
-#custom input:invalid{border-color:#bc5353}
-.confirm{background:var(--primary);color:white;padding:12px 15px;border-radius:10px;font-size:14px;font-weight:600}
+#custom{display:flex;align-items:center;gap:10px;margin-top:10px;background:var(--panel);border-radius:13px;padding:12px}
+#custom label{flex:1;font-size:13px;color:var(--ink);font-weight:600}
+#custom input{width:85px;flex:none;height:44px;background:var(--input);font-size:18px;text-align:center;padding:0 6px}
+#custom input:invalid{border-color:#ff8397}
+.confirm{background:var(--accent);color:white;padding:12px 15px;border-radius:10px;font-size:14px;font-weight:600}
 footer{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--border);margin-top:21px;padding-top:17px}
-.status{display:flex;align-items:center;gap:7px;color:#6d6c83;font-size:11.5px;font-weight:500}
-.dot{width:7px;height:7px;background:#24b68b;border-radius:50%;box-shadow:0 0 0 3px #24b68b18}
-#reset{display:flex;align-items:center;gap:5px;background:none;color:#6650bb;font-size:12px;font-weight:600;padding:5px 0}
-#reset:hover{color:#4d2bd3}
+.status{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:11.5px;font-weight:500}
+.dot{width:7px;height:7px;background:#50dfa9;border-radius:50%;box-shadow:0 0 0 3px #24b68b18}
+#reset{display:flex;align-items:center;gap:5px;background:none;color:var(--primary);font-size:12px;font-weight:600;padding:5px 0}
+#reset:hover{color:#e0d7ff}
 #reset:hover svg{transform:rotate(-45deg)}
 #reset svg{transition:transform .3s}
 @media(max-width:410px){
@@ -103,7 +108,6 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:8px;bor
   header{gap:11px;margin-bottom:20px}
   .subtitle{font-size:12px}
   .now{padding:0 15px}
-  .switch button{padding:10px 11px}
   .field-label{font-size:13px;gap:7px}
   .breakdown strong{font-size:19px}
   .breakdown small{font-size:11px}
@@ -113,7 +117,8 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:8px;bor
 }
 @media(max-width:335px){
   .app{padding:15px}
-  .switch button{padding:10px 7px}
+  #custom{gap:6px;padding:9px}
+  #custom input{width:72px}
   .field-label{font-size:12px}
   .now{padding:0 12px}
   input{font-size:22px;padding:0 10px}
@@ -137,7 +142,7 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:8px;bor
   </div>
   <div>
     <h1>Que horas eu saio?</h1>
-    <p class="subtitle">Jornada de <b>42 horas semanais</b></p>
+    <p class="subtitle"><b>42 horas semanais</b> em 5 dias</p>
   </div>
 </header>
 <section class="result" aria-live="polite" aria-label="Resultado">
@@ -145,10 +150,10 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:8px;bor
     <svg class="art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 172" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
 <defs>
  <linearGradient id="sky" x2=".95" y2=".35">
- <stop stop-color="#3433ae"/><stop offset=".5" stop-color="#6043df"/><stop offset="1" stop-color="#8b66f4"/>
+ <stop stop-color="#232359"/><stop offset=".5" stop-color="#46349a"/><stop offset="1" stop-color="#6653ce"/>
  </linearGradient>
  <radialGradient id="glow" cx=".78" cy=".79" r=".6" gradientTransform="matrix(1 0 0 1.6 0 -.47)">
- <stop stop-color="#ffcf83"/><stop offset=".26" stop-color="#ff998f"/><stop offset=".55" stop-color="#ef7ec6" stop-opacity=".66"/><stop offset="1" stop-color="#9460ff" stop-opacity="0"/>
+ <stop stop-color="#ffc686"/><stop offset=".26" stop-color="#f48698"/><stop offset=".55" stop-color="#cf66c9" stop-opacity=".66"/><stop offset="1" stop-color="#855af3" stop-opacity="0"/>
  </radialGradient>
  <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#fffbd6"/><stop offset="1" stop-color="#ffd276"/></linearGradient>
  <path id="pine" d="M0 0-4 11-2 10-7 19-4 18-10 30H10L4 18 7 19 2 10 4 11Z"/>
@@ -160,7 +165,7 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:8px;bor
  <use href="#star" x="218" y="43"/><use href="#star" x="276" y="22"/><use href="#star" x="405" y="42"/>
  <circle cx="242" cy="67" r="1.3"/><circle cx="158" cy="21" r="1"/><circle cx="254" cy="38" r="1"/><circle cx="390" cy="18" r="1"/>
 </g>
-<path fill="#ffdfed" opacity=".6" d="M229 91Q234 85 248 85Q261 68 275 83Q287 81 291 91ZM380 74Q384 66 394 67Q405 52 418 64Q432 62 443 74Z"/>
+<path fill="#ffdfed" opacity=".44" d="M229 91Q234 85 248 85Q261 68 275 83Q287 81 291 91ZM380 74Q384 66 394 67Q405 52 418 64Q432 62 443 74Z"/>
 <g transform="translate(333 69)">
  <circle r="55" fill="#ffdc91" opacity=".15"/>
  <circle r="49" stroke="#ffecc8" stroke-opacity=".5" fill="none"/>
@@ -170,11 +175,11 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:8px;bor
  <path id="hour" transform="rotate(162)" d="M0 0V-20" stroke-width="5"/><path id="minute" transform="rotate(144)" d="M0 0V-29" stroke-width="3.4"/><circle r="3.4"/>
  </g>
 </g>
-<path fill="#c46ccb" d="M84 172 225 100 245 108 269 97 316 123 372 105 385 109 440 87V172H84Z"/>
-<path fill="#8650cc" d="M78 172 207 117 220 119 236 111 320 140 398 100 440 116V172Z"/>
-<path fill="#603ac0" d="M0 113Q37 115 87 143T217 130Q247 126 316 151Q379 123 404 128L440 112V172H0Z"/>
-<path fill="#412d9e" d="M0 136Q77 166 140 146T262 150Q313 173 378 142L440 130V172H0Z"/>
-<g fill="#292274">
+<path fill="#a357b5" d="M84 172 225 100 245 108 269 97 316 123 372 105 385 109 440 87V172H84Z"/>
+<path fill="#7045b9" d="M78 172 207 117 220 119 236 111 320 140 398 100 440 116V172Z"/>
+<path fill="#4a3399" d="M0 113Q37 115 87 143T217 130Q247 126 316 151Q379 123 404 128L440 112V172H0Z"/>
+<path fill="#32256e" d="M0 136Q77 166 140 146T262 150Q313 173 378 142L440 130V172H0Z"/>
+<g fill="#1d1a46">
  <path d="M0 144Q47 146 126 172H0ZM298 172Q364 158 400 142L440 131V172Z"/>
  <use href="#pine" transform="translate(363 137) scale(.77)"/><use href="#pine" transform="translate(383 115) scale(1.24)"/><use href="#pine" transform="translate(400 128) scale(.78)"/><use href="#pine" transform="translate(422 88) scale(1.8)"/><use href="#pine" transform="translate(438 110) scale(1.2)"/>
 </g>
@@ -204,16 +209,6 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:8px;bor
       <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
       Agora
     </button>
-  </div>
-  <div class="week">
-    <div class="field-label">
-      <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M16 3v4M8 3v4M3 10h18M8 14h2M14 14h2M8 17h2"/></svg>
-      Dias por semana
-    </div>
-    <div class="switch" role="group" aria-label="Dias trabalhados por semana">
-      <button id="five" aria-pressed="true">5 dias</button>
-      <button id="six" aria-pressed="false">6 dias</button>
-    </div>
   </div>
   <div id="lunch">
     <button id="toggle" aria-expanded="false" aria-controls="options">
@@ -255,20 +250,18 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:8px;bor
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
-const weeklyMinutes = 42 * 60;
+const dailyWorkMinutes = 42 * 60 / 5;
 const presets = [...document.querySelectorAll('[data-min]')];
 const pad = n => String(n).padStart(2,'0');
 const duration = m => Math.floor(m/60) + 'h' + pad(m%60);
 const short = m => m < 60 ? m + ' min' : Math.floor(m/60) + 'h' + (m%60 ? pad(m%60) : '');
-let days = 5;
 let lunch = 60;
 
 function calculate() {
-  const work = weeklyMinutes / days;
-  const total = work + lunch;
+  const total = dailyWorkMinutes + lunch;
   const valid = $('custom').hidden || $('minutes').validity.valid;
   $('chosen').textContent = short(lunch);
-  $('work').textContent = duration(work);
+  $('work').textContent = duration(dailyWorkMinutes);
   $('pause').textContent = valid ? duration(lunch) : '—';
   $('total').textContent = valid ? duration(total) : '—';
   if (!valid || !$('start').value || !$('start').validity.valid) {
@@ -288,13 +281,6 @@ function calculate() {
   $('minute').setAttribute('transform','rotate(' + minute*6 + ')');
 }
 
-function setDays(n) {
-  days = n;
-  $('five').setAttribute('aria-pressed',String(n === 5));
-  $('six').setAttribute('aria-pressed',String(n === 6));
-  calculate();
-}
-
 function showOptions(open) {
   $('options').hidden = !open;
   $('toggle').setAttribute('aria-expanded',String(open));
@@ -310,8 +296,6 @@ $('now').onclick = () => {
   $('start').value = pad(now.getHours()) + ':' + pad(now.getMinutes());
   calculate();
 };
-$('five').onclick = () => setDays(5);
-$('six').onclick = () => setDays(6);
 $('toggle').onclick = () => showOptions($('options').hidden);
 
 presets.forEach(b => b.onclick = () => {
@@ -351,7 +335,6 @@ $('reset').onclick = () => {
   $('minutes').value = '60';
   lunch = 60;
   showOptions(false);
-  setDays(5);
 };
 showOptions(false);
 </script>
